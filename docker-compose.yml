@@ -1,13 +1,47 @@
 services:
-  frontapp:
+  app:
     build: .
     image: hackindia-frontapp:latest
     container_name: hackindia-frontapp
     ports:
-      - "3000:3000"
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: "${NODE_ENV:-production}"
+      PORT: "3000"
+      DATA_FILE: "${DATA_FILE:-/app/data/tasks.json}"
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-frontapp}:${POSTGRES_PASSWORD:-change_me_local_dev_only}@db:5432/${POSTGRES_DB:-frontapp}"
     volumes:
-      - frontapp_data:/app/data
+      - app_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: hackindia-postgres
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-frontapp}"
+      POSTGRES_USER: "${POSTGRES_USER:-frontapp}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-change_me_local_dev_only}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-frontapp} -d ${POSTGRES_DB:-frontapp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - app_net
     restart: unless-stopped
 
 volumes:
-  frontapp_data:
+  app_data:
+  postgres_data:
+
+networks:
+  app_net:
+    driver: bridge

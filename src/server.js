@@ -104,7 +104,12 @@ export function createServer(taskStore = store) {
 
     try {
       if (req.method === 'GET' && pathname === '/api/health') {
-        sendJson(res, 200, { status: 'ok', uptime: process.uptime() });
+        sendJson(res, 200, {
+          status: 'ok',
+          env: process.env.NODE_ENV || 'development',
+          databaseConfigured: Boolean(process.env.DATABASE_URL),
+          uptime: process.uptime(),
+        });
         return;
       }
 
