@@ -1,23 +1,37 @@
-# Node Task Tracker
+# FrontApp — Node.js Task Tracker
 
-A small zero-dependency Task Tracker web app and REST API built with Node.js.
+A zero-dependency Node.js base frontend app (`public/`) with a REST API (`src/server.js`), JSON file persistence (`src/store.js`), and Docker container setup.
 
-## Run
+## Run locally
 
 ```bash
 npm start
 ```
 
-Then open `http://localhost:3000`.
+Open `http://localhost:3000`.
 
-## Test
+## Run tests
 
 ```bash
 npm test
 ```
 
+## Run with Docker
+
+```bash
+docker build -t hackindia-frontapp:latest .
+docker run -d --name hackindia-frontapp -p 3000:3000 -v frontapp_data:/app/data hackindia-frontapp:latest
+```
+
+Or using Docker Compose:
+
+```bash
+docker compose up -d --build
+```
+
 ## API Endpoints
 
+- `GET /api/health` — Health check
 - `GET /api/tasks` — List all tasks
 - `POST /api/tasks` — Create a task (`{ "title": "..." }`)
 - `PATCH /api/tasks/:id/toggle` — Toggle a task's completion state

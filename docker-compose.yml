@@ -1,0 +1,13 @@
+services:
+  frontapp:
+    build: .
+    image: hackindia-frontapp:latest
+    container_name: hackindia-frontapp
+    ports:
+      - "3000:3000"
+    volumes:
+      - frontapp_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  frontapp_data:

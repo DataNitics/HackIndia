@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrontApp — Task Tracker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span class="brand-name">FrontApp</span>
+      </div>
+      <div class="status-pill" id="health-status" aria-live="polite">
+        <span class="status-dot"></span>
+        <span>Connecting...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero">
+      <h1>Welcome to FrontApp</h1>
+      <p class="subtitle">
+        A clean Node.js base frontend connected to a zero-dependency REST API and packaged with Docker.
+      </p>
+    </section>
+
+    <section class="stats" aria-label="Task summary">
+      <div class="stat-card">
+        <span class="stat-value" id="stat-total">0</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="stat-active">0</span>
+        <span class="stat-label">Active</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="stat-done">0</span>
+        <span class="stat-label">Completed</span>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="tasks-heading">
+      <div class="panel-header">
+        <h2 id="tasks-heading">Tasks</h2>
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <button type="button" class="filter-btn active" data-filter="all">All</button>
+          <button type="button" class="filter-btn" data-filter="active">Active</button>
+          <button type="button" class="filter-btn" data-filter="done">Completed</button>
+        </div>
+      </div>
+
+      <form id="task-form" class="task-form">
+        <label for="task-input" class="sr-only">New task title</label>
+        <input
+          id="task-input"
+          type="text"
+          placeholder="What needs to be done?"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn-primary">Add Task</button>
+      </form>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+      <ul id="task-list" class="task-list"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>FrontApp · Node.js + Docker Base Template</span>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
