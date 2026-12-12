@@ -1,0 +1,14 @@
+{
+  "name": "hackindia-task-tracker",
+  "version": "1.0.0",
+  "description": "A small zero-dependency Task Tracker web app and REST API built with Node.js",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
