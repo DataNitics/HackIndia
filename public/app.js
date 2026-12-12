@@ -1,157 +1,127 @@
-const listEl = document.getElementById('task-list');
-const formEl = document.getElementById('task-form');
-const inputEl = document.getElementById('task-input');
-const errorBanner = document.getElementById('error-banner');
-const healthPill = document.getElementById('health-status');
-const statTotal = document.getElementById('stat-total');
-const statActive = document.getElementById('stat-active');
-const statDone = document.getElementById('stat-done');
-const filterButtons = document.querySelectorAll('.filter-btn');
+import { initHeroScene, initStarfield } from './scene3d.js';
 
-let tasks = [];
-let currentFilter = 'all';
+const heroScene = initHeroScene(document.getElementById('hero-3d'));
+initStarfield(document.getElementById('bg-canvas'));
 
-function showError(message) {
-  errorBanner.textContent = message;
-  errorBanner.hidden = false;
-}
-
-function clearError() {
-  errorBanner.hidden = true;
-  errorBanner.textContent = '';
-}
-
-function render() {
-  const total = tasks.length;
-  const done = tasks.filter((t) => t.done).length;
-  statTotal.textContent = String(total);
-  statActive.textContent = String(total - done);
-  statDone.textContent = String(done);
-
-  const visible = tasks.filter((t) => {
-    if (currentFilter === 'active') return !t.done;
-    if (currentFilter === 'done') return t.done;
-    return true;
+// Shape switcher
+document.querySelectorAll('[data-shape]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-shape]').forEach((b) => b.classList.toggle('active', b === btn));
+    heroScene.setShape(btn.dataset.shape);
   });
-
-  listEl.innerHTML = '';
-
-  if (visible.length === 0) {
-    const li = document.createElement('li');
-    li.className = 'empty-state';
-    li.textContent =
-      total === 0
-        ? 'No tasks yet. Add your first task above.'
-        : 'No tasks match this filter.';
-    listEl.appendChild(li);
-    return;
-  }
-
-  for (const task of visible) {
-    const li = document.createElement('li');
-    li.className = `task-item${task.done ? ' done' : ''}`;
-
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.checked = task.done;
-    checkbox.setAttribute('aria-label', `Mark "${task.title}" complete`);
-    checkbox.addEventListener('change', () => toggleTask(task.id));
-
-    const span = document.createElement('span');
-    span.className = 'task-title';
-    span.textContent = task.title;
-
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'btn-delete';
-    del.textContent = 'Delete';
-    del.addEventListener('click', () => deleteTask(task.id));
-
-    li.append(checkbox, span, del);
-    listEl.appendChild(li);
-  }
-}
-
-async function checkHealth() {
-  try {
-    const res = await fetch('/api/health');
-    if (!res.ok) throw new Error('API unhealthy');
-    healthPill.className = 'status-pill online';
-    healthPill.lastElementChild.textContent = 'API Online';
-  } catch {
-    healthPill.className = 'status-pill offline';
-    healthPill.lastElementChild.textContent = 'API Offline';
-  }
-}
-
-async function loadTasks() {
-  try {
-    clearError();
-    const res = await fetch('/api/tasks');
-    if (!res.ok) throw new Error('Failed to load tasks');
-    tasks = await res.json();
-    render();
-  } catch (err) {
-    showError(err.message);
-  }
-}
-
-async function toggleTask(id) {
-  try {
-    clearError();
-    const res = await fetch(`/api/tasks/${encodeURIComponent(id)}/toggle`, {
-      method: 'PATCH',
-    });
-    if (!res.ok) throw new Error('Failed to update task');
-    await loadTasks();
-  } catch (err) {
-    showError(err.message);
-  }
-}
-
-async function deleteTask(id) {
-  try {
-    clearError();
-    const res = await fetch(`/api/tasks/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    });
-    if (!res.ok) throw new Error('Failed to delete task');
-    await loadTasks();
-  } catch (err) {
-    showError(err.message);
-  }
-}
-
-formEl.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const title = inputEl.value.trim();
-  if (!title) return;
-
-  try {
-    clearError();
-    const res = await fetch('/api/tasks', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title }),
-    });
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      throw new Error(body.error || 'Failed to add task');
-    }
-    inputEl.value = '';
-    await loadTasks();
-  } catch (err) {
-    showError(err.message);
-  }
 });
 
-for (const btn of filterButtons) {
-  btn.addEventListener('click', () => {
-    currentFilter = btn.dataset.filter;
-    for (const b of filterButtons) b.classList.toggle('active', b === btn);
-    render();
+// Mobile navigation
+const navToggle = document.getElementById('nav-toggle');
+const navLinks = document.getElementById('nav-links');
+navToggle?.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  navToggle.setAttribute('aria-expanded', String(open));
+});
+navLinks?.querySelectorAll('a').forEach((link) => {
+  link.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    navToggle?.setAttribute('aria-expanded', 'false');
+  });
+});
+
+// 3D tilt cards
+const supportsTilt = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (supportsTilt) {
+  document.querySelectorAll('[data-tilt]').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const rx = (0.5 - py) * 10;
+      const ry = (px - 0.5) * 12;
+      card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`;
+      card.style.setProperty('--gx', `${px * 100}%`);
+      card.style.setProperty('--gy', `${py * 100}%`);
+    });
+
+    card.addEventListener('pointerleave', () => {
+      card.style.transform = '';
+    });
   });
 }
 
-checkHealth();
-loadTasks();
+// Project filters
+const filterBtns = document.querySelectorAll('[data-filter]');
+const projectCards = document.querySelectorAll('.project-card');
+filterBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const filter = btn.dataset.filter;
+    filterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    projectCards.forEach((card) => {
+      card.hidden = filter !== 'all' && card.dataset.category !== filter;
+    });
+  });
+});
+
+// Scroll reveal
+const observer = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    }
+  },
+  { threshold: 0.14 }
+);
+document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+// API health badge
+async function checkApi() {
+  const dot = document.getElementById('api-dot');
+  const label = document.getElementById('api-label');
+  try {
+    const res = await fetch('/api/health');
+    if (!res.ok) throw new Error();
+    dot?.classList.remove('offline');
+    if (label) label.textContent = 'Available for projects · API Online';
+  } catch {
+    dot?.classList.add('offline');
+    if (label) label.textContent = 'Available for projects';
+  }
+}
+checkApi();
+
+// Contact form
+const form = document.getElementById('contact-form');
+const statusEl = document.getElementById('contact-status');
+const submitBtn = document.getElementById('contact-submit');
+
+form?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    name: document.getElementById('contact-name').value.trim(),
+    email: document.getElementById('contact-email').value.trim(),
+    message: document.getElementById('contact-message').value.trim(),
+  };
+
+  submitBtn.disabled = true;
+  statusEl.className = 'form-status';
+  statusEl.textContent = 'Sending...';
+
+  try {
+    const res = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Could not send message.');
+
+    statusEl.className = 'form-status ok';
+    statusEl.textContent = 'Message sent! Thanks for reaching out.';
+    form.reset();
+  } catch (err) {
+    statusEl.className = 'form-status err';
+    statusEl.textContent = err.message;
+  } finally {
+    submitBtn.disabled = false;
+  }
+});

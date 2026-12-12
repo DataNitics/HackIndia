@@ -3,77 +3,262 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FrontApp — Task Tracker</title>
+  <title>3D Portfolio — Creative Developer</title>
+  <meta name="description" content="Interactive 3D developer portfolio built with pure Node.js, Canvas 3D, and Docker." />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">F</span>
-        <span class="brand-name">FrontApp</span>
-      </div>
-      <div class="status-pill" id="health-status" aria-live="polite">
-        <span class="status-dot"></span>
-        <span>Connecting...</span>
-      </div>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand">
+        <span class="brand-cube" aria-hidden="true"></span>
+        <span>DEV<span class="accent">.3D</span></span>
+      </a>
+
+      <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact" class="nav-cta">Contact</a>
+      </nav>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
     </div>
   </header>
 
-  <main class="container main-content">
-    <section class="hero">
-      <h1>Welcome to FrontApp</h1>
-      <p class="subtitle">
-        A clean Node.js base frontend connected to a zero-dependency REST API and packaged with Docker.
-      </p>
-    </section>
+  <main>
+    <section id="home" class="hero container">
+      <div class="hero-copy">
+        <div class="badge">
+          <span class="status-dot" id="api-dot"></span>
+          <span id="api-label">Available for projects</span>
+        </div>
+        <h1>
+          Building <span class="gradient-text">3D interactive</span><br />
+          experiences for the web.
+        </h1>
+        <p class="lead">
+          Full-stack developer focused on creative engineering, real-time graphics, scalable APIs, and containerized cloud deployments.
+        </p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn-primary">Explore Projects</a>
+          <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+        </div>
 
-    <section class="stats" aria-label="Task summary">
-      <div class="stat-card">
-        <span class="stat-value" id="stat-total">0</span>
-        <span class="stat-label">Total</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-value" id="stat-active">0</span>
-        <span class="stat-label">Active</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-value" id="stat-done">0</span>
-        <span class="stat-label">Completed</span>
-      </div>
-    </section>
-
-    <section class="panel" aria-labelledby="tasks-heading">
-      <div class="panel-header">
-        <h2 id="tasks-heading">Tasks</h2>
-        <div class="filters" role="group" aria-label="Filter tasks">
-          <button type="button" class="filter-btn active" data-filter="all">All</button>
-          <button type="button" class="filter-btn" data-filter="active">Active</button>
-          <button type="button" class="filter-btn" data-filter="done">Completed</button>
+        <div class="scene-controls" role="group" aria-label="3D model selector">
+          <span class="controls-label">3D Model:</span>
+          <button type="button" class="chip active" data-shape="icosahedron">Lattice</button>
+          <button type="button" class="chip" data-shape="torus">Torus Knot</button>
+          <button type="button" class="chip" data-shape="cubes">Cube Matrix</button>
         </div>
       </div>
 
-      <form id="task-form" class="task-form">
-        <label for="task-input" class="sr-only">New task title</label>
-        <input
-          id="task-input"
-          type="text"
-          placeholder="What needs to be done?"
-          autocomplete="off"
-          required
-        />
-        <button type="submit" class="btn-primary">Add Task</button>
-      </form>
+      <div class="hero-stage">
+        <div class="stage-ring"></div>
+        <canvas id="hero-3d" width="520" height="520" aria-label="Interactive 3D geometric model — drag to rotate"></canvas>
+        <p class="stage-hint">Drag to orbit · Scroll-free 60fps Canvas 3D</p>
+      </div>
+    </section>
 
-      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+    <section id="about" class="section container">
+      <div class="section-header reveal">
+        <p class="eyebrow">01 / About</p>
+        <h2>Engineering meets visual depth</h2>
+      </div>
 
-      <ul id="task-list" class="task-list"></ul>
+      <div class="about-grid">
+        <div class="glass-card about-text reveal">
+          <p>
+            I design and build fast, resilient web applications from backend architecture all the way to tactile 3D interfaces. My stack stays intentionally lean—favoring clean code, zero bloat, and dependable Dockerized delivery.
+          </p>
+          <p>
+            Customize this portfolio with your own name, bio, social links, and featured builds in minutes. Every card below responds to cursor motion in 3D space.
+          </p>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card tilt-card reveal" data-tilt>
+            <span class="metric-value">25+</span>
+            <span class="metric-label">Shipped Projects</span>
+          </div>
+          <div class="metric-card tilt-card reveal" data-tilt>
+            <span class="metric-value">4+</span>
+            <span class="metric-label">Years Building</span>
+          </div>
+          <div class="metric-card tilt-card reveal" data-tilt>
+            <span class="metric-value">60fps</span>
+            <span class="metric-label">Native 3D Engine</span>
+          </div>
+          <div class="metric-card tilt-card reveal" data-tilt>
+            <span class="metric-value">100%</span>
+            <span class="metric-label">Docker Ready</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section container">
+      <div class="section-header row reveal">
+        <div>
+          <p class="eyebrow">02 / Selected Work</p>
+          <h2>Featured 3D Projects</h2>
+        </div>
+        <div class="filter-bar" role="group" aria-label="Filter projects">
+          <button type="button" class="chip active" data-filter="all">All</button>
+          <button type="button" class="chip" data-filter="3d">3D / Graphics</button>
+          <button type="button" class="chip" data-filter="backend">Backend</button>
+          <button type="button" class="chip" data-filter="devops">DevOps</button>
+        </div>
+      </div>
+
+      <div class="projects-grid">
+        <article class="project-card tilt-card reveal" data-tilt data-category="3d">
+          <div class="card-glare"></div>
+          <div class="project-thumb thumb-cyan">
+            <span class="thumb-glyph">◈</span>
+          </div>
+          <div class="project-body">
+            <span class="project-tag">3D / Canvas</span>
+            <h3>Nebula Shader Lab</h3>
+            <p>Real-time procedural geometry visualizer with drag-to-orbit camera controls and dynamic lighting layers.</p>
+            <div class="tech-list">
+              <span>Canvas 3D</span>
+              <span>JavaScript</span>
+              <span>Math</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card tilt-card reveal" data-tilt data-category="backend">
+          <div class="card-glare"></div>
+          <div class="project-thumb thumb-violet">
+            <span class="thumb-glyph">⬡</span>
+          </div>
+          <div class="project-body">
+            <span class="project-tag">Backend / API</span>
+            <h3>Zero-Dep Task Engine</h3>
+            <p>Lightweight REST API built on native Node.js modules with atomic JSON persistence and automated unit tests.</p>
+            <div class="tech-list">
+              <span>Node.js</span>
+              <span>HTTP</span>
+              <span>node:test</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card tilt-card reveal" data-tilt data-category="devops">
+          <div class="card-glare"></div>
+          <div class="project-thumb thumb-emerald">
+            <span class="thumb-glyph">⬢</span>
+          </div>
+          <div class="project-body">
+            <span class="project-tag">DevOps / Cloud</span>
+            <h3>Alpine Container Kit</h3>
+            <p>Hardened non-root Docker setup with health checks, persistent named volumes, and graceful signal handling.</p>
+            <div class="tech-list">
+              <span>Docker</span>
+              <span>Compose</span>
+              <span>Linux</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card tilt-card reveal" data-tilt data-category="3d">
+          <div class="card-glare"></div>
+          <div class="project-thumb thumb-amber">
+            <span class="thumb-glyph">✦</span>
+          </div>
+          <div class="project-body">
+            <span class="project-tag">Interactive UI</span>
+            <h3>Parallax Design System</h3>
+            <p>Accessible CSS 3D component library featuring glassmorphism, specular tilt glare, and reduced-motion fallbacks.</p>
+            <div class="tech-list">
+              <span>CSS 3D</span>
+              <span>A11y</span>
+              <span>HTML5</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills" class="section container">
+      <div class="section-header reveal">
+        <p class="eyebrow">03 / Capabilities</p>
+        <h2>Core Stack</h2>
+      </div>
+
+      <div class="skills-grid">
+        <div class="skill-card tilt-card reveal" data-tilt>
+          <h3>Frontend &amp; 3D</h3>
+          <ul>
+            <li>HTML5 &amp; Semantic UI</li>
+            <li>CSS 3D Transforms &amp; Grid</li>
+            <li>Vanilla JS &amp; TypeScript</li>
+            <li>Canvas 3D &amp; WebGL Basics</li>
+          </ul>
+        </div>
+        <div class="skill-card tilt-card reveal" data-tilt>
+          <h3>Backend &amp; APIs</h3>
+          <ul>
+            <li>Node.js (ES Modules)</li>
+            <li>RESTful API Design</li>
+            <li>JSON &amp; SQL Data Stores</li>
+            <li>Automated Testing</li>
+          </ul>
+        </div>
+        <div class="skill-card tilt-card reveal" data-tilt>
+          <h3>Containers &amp; Tooling</h3>
+          <ul>
+            <li>Docker &amp; Docker Compose</li>
+            <li>Git &amp; CI Workflows</li>
+            <li>Health Checks &amp; Volumes</li>
+            <li>Linux / Alpine Images</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section container">
+      <div class="contact-shell glass-card reveal">
+        <div class="contact-copy">
+          <p class="eyebrow">04 / Contact</p>
+          <h2>Let&rsquo;s build something dimensional.</h2>
+          <p>
+            Send a message straight through this portfolio&rsquo;s Node.js backend. Messages are stored safely in <code>data/messages.json</code>.
+          </p>
+        </div>
+
+        <form id="contact-form" class="contact-form">
+          <label>
+            <span>Name</span>
+            <input type="text" name="name" id="contact-name" placeholder="Your name" required />
+          </label>
+          <label>
+            <span>Email</span>
+            <input type="email" name="email" id="contact-email" placeholder="you@example.com" required />
+          </label>
+          <label>
+            <span>Message</span>
+            <textarea name="message" id="contact-message" rows="4" placeholder="Tell me about your idea..." required></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary" id="contact-submit">Send Message</button>
+          <p class="form-status" id="contact-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="container">
-      <span>FrontApp · Node.js + Docker Base Template</span>
+    <div class="container footer-inner">
+      <span>&copy; 2026 DEV.3D · Built with Node.js, Canvas 3D &amp; Docker</span>
+      <a href="#home">Back to top ↑</a>
     </div>
   </footer>
 

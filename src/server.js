@@ -1,5 +1,6 @@
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createTaskStore } from './store.js';
@@ -7,6 +8,7 @@ import { createTaskStore } from './store.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const DATA_FILE = process.env.DATA_FILE || path.join(__dirname, '..', 'data', 'tasks.json');
+const MESSAGES_FILE = process.env.MESSAGES_FILE || path.join(path.dirname(DATA_FILE), 'messages.json');
 const PORT = Number(process.env.PORT) || 3000;
 
 const store = createTaskStore(DATA_FILE);
@@ -67,6 +69,34 @@ async function serveStatic(res, pathname) {
   }
 }
 
+async function saveMessage({ name, email, message }, filePath = MESSAGES_FILE) {
+  const cleanName = String(name ?? '').trim();
+  const cleanEmail = String(email ?? '').trim();
+  const cleanMessage = String(message ?? '').trim();
+  if (!cleanName || !cleanEmail || !cleanMessage) {
+    throw new Error('Name, email, and message are required');
+  }
+  let messages = [];
+  try {
+    const raw = await readFile(filePath, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) messages = parsed;
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+  const entry = {
+    id: randomUUID(),
+    name: cleanName,
+    email: cleanEmail,
+    message: cleanMessage,
+    createdAt: new Date().toISOString(),
+  };
+  messages.push(entry);
+  await mkdir(path.dirname(filePath), { recursive: true });
+  await writeFile(filePath, JSON.stringify(messages, null, 2), 'utf8');
+  return entry;
+}
+
 export function createServer(taskStore = store) {
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -75,6 +105,13 @@ export function createServer(taskStore = store) {
     try {
       if (req.method === 'GET' && pathname === '/api/health') {
         sendJson(res, 200, { status: 'ok', uptime: process.uptime() });
+        return;
+      }
+
+      if (req.method === 'POST' && pathname === '/api/contact') {
+        const body = await readJsonBody(req);
+        const saved = await saveMessage(body);
+        sendJson(res, 201, { ok: true, id: saved.id });
         return;
       }
 
@@ -119,9 +156,11 @@ export function createServer(taskStore = store) {
 
       sendJson(res, 404, { error: 'Not found' });
     } catch (err) {
-      const status =
-        err.message === 'Invalid JSON' || err.message === 'Task title is required' ? 400 : 500;
-      sendJson(res, status, { error: err.message });
+      const badRequest =
+        err.message === 'Invalid JSON' ||
+        err.message === 'Task title is required' ||
+        err.message === 'Name, email, and message are required';
+      sendJson(res, badRequest ? 400 : 500, { error: err.message });
     }
   });
 }
